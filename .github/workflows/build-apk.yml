@@ -40,6 +40,33 @@ jobs:
             exit 1
           fi
 
+      - name: Fix Java and Kotlin JVM targets
+        run: |
+          python3 - "$PROJECT_DIR/app/build.gradle" <<'PY'
+          from pathlib import Path
+          import sys
+
+          p = Path(sys.argv[1])
+          s = p.read_text()
+
+          if "compileOptions {" not in s:
+              s = s.replace(
+                  "    defaultConfig {",
+                  """    compileOptions {
+                      sourceCompatibility JavaVersion.VERSION_17
+                      targetCompatibility JavaVersion.VERSION_17
+                  }
+                  kotlinOptions {
+                      jvmTarget = '17'
+                  }
+
+                  defaultConfig {""",
+                  1
+              )
+
+          p.write_text(s)
+          PY
+          
       - name: Build APK
         run: |
           cd "$PROJECT_DIR"
